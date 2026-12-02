@@ -30,3 +30,7 @@
 - [x] Export all classes with their department sessions (name, start time, student count) to PDF and Excel.
 - [x] Embed an Ethiopic-capable font so Amharic class and session names print in PDFs.
 - [x] Verify downloads signed-in and commit.
+
+# Reports days filter
+- [x] Finish days-attended / days-recorded comparisons using the selected report dates and session; keep totals and exports filtered.
+- [x] Verify the signed-in empty state; test comparisons, reset, student selection and exports with isolated browser samples (the database currently has no students/attendance); run all tests and commit.

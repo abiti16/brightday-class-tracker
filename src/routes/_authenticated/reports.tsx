@@ -113,8 +113,8 @@ function Reports() {
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader title="Reports" description="Attendance % counts present and late as attended.">
-        <Button variant="outline" onClick={() => exportData("pdf")}><FileText /> PDF</Button>
-        <Button variant="outline" onClick={() => exportData("xlsx")}><FileSpreadsheet /> Excel</Button>
+        <Button variant="outline" disabled={isLoading || (kind === "student" ? !student : !perStudent.length)} onClick={() => exportData("pdf")}><FileText /> PDF</Button>
+        <Button variant="outline" disabled={isLoading || (kind === "student" ? !student : !perStudent.length)} onClick={() => exportData("xlsx")}><FileSpreadsheet /> Excel</Button>
       </PageHeader>
       <div className="mb-4 max-w-sm"><AttendancePeriodSelect value={session} onChange={setSession} options={options} /></div>
       <Tabs value={kind} onValueChange={(v) => setKind(v as Kind)} className="mb-4">
@@ -127,13 +127,13 @@ function Reports() {
       </Tabs>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         {kind === "student" ? (
-          <Select value={studentId} onValueChange={setStudentId}>
-            <SelectTrigger className="sm:col-span-2"><SelectValue placeholder="Select student" /></SelectTrigger>
+          <Select value={activeStudent} onValueChange={setStudentId} disabled={!studentChoices.length}>
+            <SelectTrigger className="sm:col-span-2" aria-label="Report student"><SelectValue placeholder={studentChoices.length ? "Select student" : "No students match your filters"} /></SelectTrigger>
             <SelectContent>{studentChoices.map((s) => <SelectItem key={s.id} value={s.id}>{s.full_name} ({s.student_code}) · {dayCount(s.id).attended} days attended</SelectItem>)}</SelectContent>
           </Select>
         ) : (
           <>
-            <Input type="date" value={ref} max={today()} onChange={(e) => e.target.value && setRef(e.target.value)} />
+            <Input type="date" aria-label="Report date" value={ref} max={today()} onChange={(e) => e.target.value && setRef(e.target.value)} />
             <Select value={cls} onValueChange={setCls}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -149,14 +149,14 @@ function Reports() {
       <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2.5 shadow-card">
         <span className="text-sm font-semibold text-muted-foreground">Days</span>
         <Select value={daysMeasure} onValueChange={(v) => setDaysMeasure(v as DaysMeasure)}>
-          <SelectTrigger className="w-[168px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[168px]" aria-label="Days measure"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="attended">Days attended</SelectItem>
             <SelectItem value="recorded">Days recorded</SelectItem>
           </SelectContent>
         </Select>
         <Select value={daysCmp} onValueChange={(v) => setDaysCmp(v as DaysComparator)}>
-          <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[150px]" aria-label="Days comparison"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="any">Any number</SelectItem>
             <SelectItem value="atLeast">At least</SelectItem>
@@ -207,7 +207,7 @@ function Reports() {
                   <TableCell><StatusBadge status={h.status} /></TableCell>
                 </TableRow>
               ))}
-              {!history.length && <TableRow><TableCell colSpan={5} className="py-10 text-center text-muted-foreground">No records.</TableCell></TableRow>}
+              {!history.length && <TableRow><TableCell colSpan={5} className="py-10 text-center text-muted-foreground">{studentChoices.length ? "No records." : "No students match your filters."}</TableCell></TableRow>}
             </TableBody>
           </Table>
         ) : (
@@ -239,6 +239,7 @@ function Reports() {
                   )}
                 </TableRow>
               ))}
+              {!perStudent.length && <TableRow><TableCell colSpan={kind === "daily" ? 6 : 9} className="py-10 text-center text-muted-foreground">No students match your filters.</TableCell></TableRow>}
             </TableBody>
           </Table>
         )}

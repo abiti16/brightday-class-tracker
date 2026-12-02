@@ -12,6 +12,20 @@ describe("days in the report in view", () => {
     expect(dayCounts(rows)).toEqual({ attended: 1, recorded: 3 });
     expect(dayCounts([])).toEqual(NO_DAYS);
   });
+  it("filters on days within the selected report dates and session, not lifetime days", () => {
+    const records = [
+      { date: "2026-10-31", period: "morning", status: "present" as const },
+      { date: "2026-11-01", period: "morning", status: "present" as const },
+      { date: "2026-11-02", period: "morning", status: "absent" as const },
+      { date: "2026-11-03", period: "afternoon", status: "late" as const },
+      { date: "2026-11-08", period: "morning", status: "present" as const },
+    ];
+    const counts = dayCounts(records.filter((r) => r.date >= "2026-11-01" && r.date <= "2026-11-07" && r.period === "morning"));
+    expect(counts).toEqual({ attended: 1, recorded: 2 });
+    expect(matchesDaysFilter(counts, "attended", "atLeast", 2)).toBe(false);
+    expect(matchesDaysFilter(counts, "recorded", "exactly", 2)).toBe(true);
+    expect(matchesDaysFilter(counts, "recorded", "atMost", 1)).toBe(false);
+  });
 });
 
 describe("department attendance sessions", () => {
