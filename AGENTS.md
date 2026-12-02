@@ -33,6 +33,7 @@ use the editor.
 - Attendance uniqueness is enforced by `(student_id, date, period)`; initial saves insert and saved-session corrections update only that session to honor separate take/edit grants.
 - Shared attendance-period definitions and row construction live in a browser-safe library; attendance views select a period and aggregate recorded sessions consistently.
 - Reports derive distinct-day counts from their selected date range and session with the shared dayCounts helper; filter the student list, summary totals and exports together so results stay consistent.
+- The bundled PDF font combines Latin/numeric and Ethiopic glyph coverage; use this font for mixed-language reports to avoid silently blank student names or counts.
 - Departments are assigned at class level; separate department memberships grant manager or teacher access, while school administrators remain global. RLS scopes every student, class, attendance and report read; guarded database functions manage staff atomically and prevent managers escalating privileges. Changing a role within the same department keeps take/edit grants; moving departments resets them.
 - Only the database-backed super admin grants staff access and edits department rules; non-super-admin attendance requires explicit take/edit grants and matching department/date rules.
 - AI reviews authenticate the super admin server-side, stream saved settings and anonymous staff counts through AI Gateway, never write permissions, and persist terminal access blocks until explicit recovery.
