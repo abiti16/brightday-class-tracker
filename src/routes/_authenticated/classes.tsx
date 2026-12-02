@@ -16,6 +16,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import { BulkDelete, useBulkSelection } from "@/components/BulkDelete";
+import { deleteRows } from "@/lib/bulk-delete";
 
 export const Route = createFileRoute("/_authenticated/classes")({
   head: () => ({ meta: [{ title: "Classes – Attendly" }, { name: "description", content: "Manage grades and classes." }, { property: "og:title", content: "Classes – Attendly" }, { property: "og:description", content: "Manage grades and classes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -38,6 +40,14 @@ function ClassesPage() {
   const [classDepartment, setClassDepartment] = useState("");
   const [assignTo, setAssignTo] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
+  const classSelection = useBulkSelection(classes.map((c) => c.id));
+  const gradeSelection = useBulkSelection(grades.map((g) => g.id));
+  async function removeSelected(table: "classes" | "grades", ids: string[]) {
+    if (!isAdmin) throw new Error("Administrator permission required.");
+    try { await deleteRows(table, ids); }
+    finally { await qc.invalidateQueries(); }
+    toast.success(`${ids.length} ${table} deleted`);
+  }
 
   const refresh = () => ["grades", "classes", "students"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 
@@ -122,11 +132,17 @@ function ClassesPage() {
           </form>
         </div>
       )}
+      {isAdmin && <>
+        <h2 className="text-sm font-semibold">Classes</h2>
+        <BulkDelete noun="classes" ids={classes.map((c) => c.id)} selection={classSelection} warning="Students and saved attendance remain, but their class assignments are removed." onDelete={(ids) => removeSelected("classes", ids)} />
+        <h2 className="text-sm font-semibold">Grades</h2>
+        <BulkDelete noun="grades" ids={grades.map((g) => g.id)} selection={gradeSelection} warning="This also deletes every class in the selected grades. Students and saved attendance remain, with class assignments removed." onDelete={(ids) => removeSelected("grades", ids)} />
+      </>}
       <div className="space-y-6">
         {grades.map((g) => (
           <section key={g.id}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">{g.name}</h2>
+              <h2 className="flex items-center gap-2 text-lg font-bold">{isAdmin && <Checkbox aria-label={`Select grade ${g.name}`} checked={gradeSelection.checked(g.id)} onCheckedChange={(v) => gradeSelection.toggle(g.id, v === true)} />}{g.name}</h2>
               {isAdmin && <Button size="sm" variant="ghost" onClick={() => del("grades", g.id, g.name)}><Trash2 className="text-destructive" /> Delete grade</Button>}
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -135,7 +151,7 @@ function ClassesPage() {
                 return (
                   <Card key={c.id} className="shadow-card">
                     <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-base">{c.name}</CardTitle>
+                      <CardTitle className="flex items-center gap-2 text-base">{isAdmin && <Checkbox aria-label={`Select class ${c.label}`} checked={classSelection.checked(c.id)} onCheckedChange={(v) => classSelection.toggle(c.id, v === true)} />}{c.name}</CardTitle>
                       <span className="flex items-center gap-1 text-sm text-muted-foreground"><Users className="size-4" />{members.length}</span>
                     </CardHeader>
                     <CardContent>

@@ -34,3 +34,9 @@
 # Reports days filter
 - [x] Finish days-attended / days-recorded comparisons using the selected report dates and session; keep totals and exports filtered.
 - [x] Verify the signed-in empty state; test comparisons, reset, student selection and exports with isolated browser samples (the database currently has no students/attendance); run all tests and commit.
+
+# Bulk deletion
+- [ ] Add shared row selection and count-based confirmation; keep selection limited to the current visible list.
+- [ ] Add selected/delete-all controls to students, classes/grades and department/session management with existing permission checks.
+- [ ] Include saved attendance on Attendance/Reports and registered accounts on Staff; protect the current account and every super admin.
+- [ ] Test selection safeguards and verify permitted deletion, cancellation and refresh in the app; commit.

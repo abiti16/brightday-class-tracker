@@ -7,6 +7,8 @@ import { departmentsQuery, nameSchema, sessionsQuery } from "@/lib/data";
 import { sessionsForDepartment, sessionTime } from "@/lib/attendance-period";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BulkDelete, useBulkSelection } from "@/components/BulkDelete";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Draft = { name: string; time: string };
 
@@ -18,6 +20,15 @@ export function DepartmentSessions() {
   const [busy, setBusy] = useState(false);
   const [edits, setEdits] = useState<Record<string, Draft>>({});
   const [adding, setAdding] = useState<Record<string, Draft>>({});
+  const activeIds = sessions.filter((s) => s.active).map((s) => s.id);
+  const selection = useBulkSelection(activeIds);
+  async function removeSelected(ids: string[]) {
+    const result = await supabase.from("attendance_sessions").update({ active: false }).in("id", ids).select("id");
+    if (result.error) throw result.error;
+    if (result.data.length !== ids.length) throw new Error("Only the super admin can remove sessions.");
+    await qc.invalidateQueries();
+    toast.success(`${ids.length} sessions removed`);
+  }
 
   async function run(action: () => PromiseLike<{ error: { message: string } | null; data?: unknown[] | null }>, done: string) {
     if (busy) return false;
@@ -48,6 +59,7 @@ export function DepartmentSessions() {
     <section className="mb-6 border-b pb-6">
       <h2 className="mb-1 text-lg font-bold">Attendance sessions</h2>
       <p className="mb-4 text-sm text-muted-foreground">Each department names its own class times. Attendance is taken separately for every session of the day.</p>
+      <BulkDelete noun="sessions" ids={activeIds} selection={selection} warning="The selected sessions will no longer be available for new attendance. Saved attendance is kept." onDelete={removeSelected} />
       <div className="grid gap-4 lg:grid-cols-2">
         {departments.map((d) => {
           const list = sessionsForDepartment(sessions, d.id);
@@ -62,6 +74,7 @@ export function DepartmentSessions() {
                   return (
                     <li key={id}>
                       <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); const p = parse(v); if (p) void run(() => supabase.from("attendance_sessions").update(p).eq("id", id).select("id"), "Session saved").then((ok) => ok && setEdits((o) => { const n = { ...o }; delete n[id]; return n; })); }}>
+                        <Checkbox aria-label={`Select session ${d.name} ${s.name}`} className="mt-3" checked={selection.checked(id)} onCheckedChange={(v) => selection.toggle(id, v === true)} />
                         <Input className="min-w-0 flex-1" aria-label={`${d.name} session name`} value={v.name} onChange={(e) => setEdits({ ...edits, [id]: { ...v, name: e.target.value } })} />
                         <Input className="w-28" type="time" aria-label={`${d.name} ${s.name} start time`} value={v.time} onChange={(e) => setEdits({ ...edits, [id]: { ...v, time: e.target.value } })} />
                         <Button size="icon" variant="outline" aria-label={`Save ${s.name}`} disabled={busy || !edits[id]}><Save /></Button>

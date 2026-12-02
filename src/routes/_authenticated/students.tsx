@@ -7,6 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { attendanceDaysQuery, classesQuery, gradesQuery, studentSchema, studentsQuery, type StudentForm } from "@/lib/data";
 import { daysTargetValue, matchesDaysFilter, NO_DAYS, type DaysComparator, type DaysMeasure } from "@/lib/attendance-period";
 import { useMe } from "@/lib/session";
+import { BulkDelete, useBulkSelection } from "@/components/BulkDelete";
+import { Checkbox } from "@/components/ui/checkbox";
+import { deleteRows } from "@/lib/bulk-delete";
 import { PageHeader } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +67,14 @@ function StudentsPage() {
       matchesDaysFilter(dayCount(s.id), daysMeasure, daysCmp, daysTargetValue(daysTarget))
     );
   });
+  const selection = useBulkSelection(filtered.map((s) => s.id));
+
+  async function removeSelected(ids: string[]) {
+    if (!isAdmin) throw new Error("Administrator permission required.");
+    try { await deleteRows("students", ids); }
+    finally { await qc.invalidateQueries(); }
+    toast.success(`${ids.length} students deleted`);
+  }
 
   async function save() {
     if (!editing) return;
@@ -174,10 +185,12 @@ function StudentsPage() {
         </span>
       </div>
 
+      {isAdmin && <BulkDelete noun="students" ids={filtered.map((s) => s.id)} selection={selection} warning="This permanently removes the students, their attendance history and linked student-account assignments. Their sign-in accounts remain registered." onDelete={removeSelected} />}
       <div className="overflow-x-auto rounded-xl border bg-card shadow-card">
         <Table>
           <TableHeader>
             <TableRow>
+              {isAdmin && <TableHead className="w-10">Select</TableHead>}
               <TableHead>Student ID</TableHead>
               <TableHead>Full name</TableHead>
               <TableHead>Gender</TableHead>
@@ -194,6 +207,7 @@ function StudentsPage() {
               const c = s.class_id ? classMap[s.class_id] : undefined;
               return (
                 <TableRow key={s.id}>
+                  {isAdmin && <TableCell><Checkbox aria-label={`Select student ${s.student_code}`} checked={selection.checked(s.id)} onCheckedChange={(v) => selection.toggle(s.id, v === true)} /></TableCell>}
                   <TableCell className="font-mono text-xs">{s.student_code}</TableCell>
                   <TableCell className="font-semibold">{s.full_name}</TableCell>
                   <TableCell>{s.gender}</TableCell>
@@ -217,7 +231,7 @@ function StudentsPage() {
               );
             })}
             {filtered.length === 0 && (
-              <TableRow><TableCell colSpan={isAdmin ? 9 : 8} className="py-10 text-center text-muted-foreground">No students match your filters.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={isAdmin ? 10 : 8} className="py-10 text-center text-muted-foreground">No students match your filters.</TableCell></TableRow>
             )}
           </TableBody>
         </Table>
