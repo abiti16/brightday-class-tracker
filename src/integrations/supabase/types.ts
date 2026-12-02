@@ -22,6 +22,7 @@ export type Database = {
           status: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           id: string
@@ -49,6 +50,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id?: string | null
           date: string
@@ -97,6 +99,7 @@ export type Database = {
           sort_order: number
           start_time: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -135,6 +138,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id?: string | null
@@ -174,6 +178,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           can_edit?: boolean
           can_take?: boolean
@@ -217,6 +222,7 @@ export type Database = {
           teacher_edit_today: boolean
           teacher_record_today: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -247,6 +253,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -266,6 +273,7 @@ export type Database = {
           full_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -287,6 +295,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           reviewed_at?: string
           reviewed_by?: string | null
@@ -315,6 +324,7 @@ export type Database = {
           student_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           student_id: string
@@ -352,6 +362,7 @@ export type Database = {
           phone: string | null
           student_code: string
         }
+        ComputedFields: never
         Insert: {
           class_id?: string | null
           created_at?: string
@@ -384,6 +395,7 @@ export type Database = {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
@@ -406,6 +418,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -486,7 +499,7 @@ export type Database = {
         Returns: undefined
       }
       student_attendance_days: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           days_attended: number
           days_recorded: number
