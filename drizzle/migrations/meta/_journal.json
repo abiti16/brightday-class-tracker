@@ -57,6 +57,13 @@
       "when": 1796289983303,
       "tag": "0007_scope_attendance_session_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796291105522,
+      "tag": "0008_add_managed_program_types",
+      "breakpoints": true
     }
   ]
 }
