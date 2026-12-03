@@ -40,3 +40,8 @@
 - [ ] Add selected/delete-all controls to students, classes/grades and department/session management with existing permission checks.
 - [ ] Include saved attendance on Attendance/Reports and registered accounts on Staff; protect the current account and every super admin.
 - [ ] Test selection safeguards and verify permitted deletion, cancellation and refresh in the app; commit.
+
+# Flexible weekly class scheduling
+- [x] Store teacher-owned weekly programs with scoped access and duplicate protection.
+- [x] Add create/edit/delete forms and weekly timetable on Classes without changing attendance sessions.
+- [x] Test validation/access and verify saved schedules, edits, deletion and mobile layout; commit.

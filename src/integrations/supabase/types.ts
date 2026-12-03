@@ -130,6 +130,55 @@ export type Database = {
           },
         ]
       }
+      class_schedules: {
+        Row: {
+          class_id: string
+          created_at: string
+          description: string
+          id: string
+          program_type: string
+          start_time: string
+          teacher_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          description?: string
+          id?: string
+          program_type: string
+          start_time: string
+          teacher_id?: string
+          weekday: number
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          program_type?: string
+          start_time?: string
+          teacher_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_schedules_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_schedules_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       classes: {
         Row: {
           created_at: string

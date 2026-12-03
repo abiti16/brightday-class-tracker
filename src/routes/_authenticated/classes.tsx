@@ -18,11 +18,13 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkDelete, useBulkSelection } from "@/components/BulkDelete";
 import { deleteRows } from "@/lib/bulk-delete";
+import { weeklySchedulesQuery } from "@/lib/weekly-schedule-data";
+import { WeeklyTimetable } from "@/components/WeeklyTimetable";
 
 export const Route = createFileRoute("/_authenticated/classes")({
-  head: () => ({ meta: [{ title: "Classes – Attendly" }, { name: "description", content: "Manage grades and classes." }, { property: "og:title", content: "Classes – Attendly" }, { property: "og:description", content: "Manage grades and classes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Classes & Weekly Schedules – Attendly" }, { name: "description", content: "Manage classes and teacher-owned weekly programs, days and starting times." }, { property: "og:title", content: "Classes & Weekly Schedules – Attendly" }, { property: "og:description", content: "Manage classes and teacher-owned weekly programs, days and starting times." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context: { queryClient: q } }) =>
-    Promise.all([q.ensureQueryData(classesQuery), q.ensureQueryData(gradesQuery), q.ensureQueryData(studentsQuery), q.ensureQueryData(departmentsQuery), q.ensureQueryData(sessionsQuery)]),
+    Promise.all([q.ensureQueryData(classesQuery), q.ensureQueryData(gradesQuery), q.ensureQueryData(studentsQuery), q.ensureQueryData(departmentsQuery), q.ensureQueryData(sessionsQuery), q.ensureQueryData(weeklySchedulesQuery)]),
   component: ClassesPage,
 });
 
@@ -112,6 +114,7 @@ function ClassesPage() {
         <Button variant="outline" onClick={() => exportSchedule("pdf")}><FileText /> PDF</Button>
         <Button variant="outline" onClick={() => exportSchedule("xlsx")}><FileSpreadsheet /> Excel</Button>
       </PageHeader>
+      <WeeklyTimetable />
       {isAdmin && (
         <div className="mb-6 grid gap-4 md:grid-cols-2">
           <form onSubmit={addGrade} className="flex gap-2 rounded-xl border bg-card p-4 shadow-card">
