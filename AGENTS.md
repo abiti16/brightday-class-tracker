@@ -38,3 +38,4 @@ use the editor.
 - Only the database-backed super admin grants staff access and edits department rules; non-super-admin attendance requires explicit take/edit grants and matching department/date rules.
 - AI reviews authenticate the super admin server-side, stream saved settings and anonymous staff counts through AI Gateway, never write permissions, and persist terminal access blocks until explicit recovery.
 - Weekly class programs are stored separately from attendance sessions, with creator-owned CRUD enforced by RLS and class-access checks on writes; this preserves attendance rules while allowing flexible recurring timetables.
+- Attendance session reads are limited to authorized departments or a student's linked class department; preserve this owner read path so personal attendance retains session names without exposing other departments.
