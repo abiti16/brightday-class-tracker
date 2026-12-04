@@ -47,7 +47,7 @@
 - [x] Test validation/access and verify saved schedules, edits, deletion and mobile layout; commit.
 
 # Admin-managed program types
-- [ ] Add persistent program types with admin-only management and active-type reads for staff.
-- [ ] Add Program Type Management to the dashboard with create, deactivate/reactivate and safe delete.
-- [ ] Load schedule form options from active program types while preserving historical schedules.
-- [ ] Test permissions and scheduling rules; verify signed-in admin/teacher flows and commit.
+- [x] Add persistent program types with admin-only management and active-type reads for staff.
+- [x] Add Program Type Management to the dashboard with create, deactivate/reactivate and safe delete.
+- [x] Load schedule form options from active program types while preserving historical schedules.
+- [x] Test live database access/lifecycle rules; verify signed-in admin CRUD, custom schedule saves, inactive-option exclusion and historical editing; commit.

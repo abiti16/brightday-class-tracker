@@ -20,11 +20,12 @@ import { BulkDelete, useBulkSelection } from "@/components/BulkDelete";
 import { deleteRows } from "@/lib/bulk-delete";
 import { weeklySchedulesQuery } from "@/lib/weekly-schedule-data";
 import { WeeklyTimetable } from "@/components/WeeklyTimetable";
+import { programTypesQuery } from "@/lib/program-types-data";
 
 export const Route = createFileRoute("/_authenticated/classes")({
   head: () => ({ meta: [{ title: "Classes & Weekly Schedules – Attendly" }, { name: "description", content: "Manage classes and teacher-owned weekly programs, days and starting times." }, { property: "og:title", content: "Classes & Weekly Schedules – Attendly" }, { property: "og:description", content: "Manage classes and teacher-owned weekly programs, days and starting times." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context: { queryClient: q } }) =>
-    Promise.all([q.ensureQueryData(classesQuery), q.ensureQueryData(gradesQuery), q.ensureQueryData(studentsQuery), q.ensureQueryData(departmentsQuery), q.ensureQueryData(sessionsQuery), q.ensureQueryData(weeklySchedulesQuery)]),
+    Promise.all([q.ensureQueryData(classesQuery), q.ensureQueryData(gradesQuery), q.ensureQueryData(studentsQuery), q.ensureQueryData(departmentsQuery), q.ensureQueryData(sessionsQuery), q.ensureQueryData(weeklySchedulesQuery), q.ensureQueryData(programTypesQuery)]),
   component: ClassesPage,
 });
 

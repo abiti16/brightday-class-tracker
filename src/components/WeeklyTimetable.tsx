@@ -6,7 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { classesQuery } from "@/lib/data";
 import { useMe } from "@/lib/session";
 import { weeklySchedulesQuery, type WeeklySchedule } from "@/lib/weekly-schedule-data";
-import { emptyWeeklySchedule, ownsSchedule, PROGRAM_TYPES, scheduleClock, WEEKDAYS, weeklyScheduleSchema, type WeeklyScheduleForm } from "@/lib/weekly-schedule";
+import { emptyWeeklySchedule, ownsSchedule, scheduleClock, WEEKDAYS, weeklyScheduleSchema, type WeeklyScheduleForm } from "@/lib/weekly-schedule";
+import { programTypesQuery } from "@/lib/program-types-data";
+import { availableProgramTypes, canSelectProgramType } from "@/lib/program-types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +22,8 @@ export function WeeklyTimetable() {
   const qc = useQueryClient();
   const { data: classes } = useSuspenseQuery(classesQuery);
   const { data: schedules } = useSuspenseQuery(weeklySchedulesQuery);
+  const { data: programTypes } = useSuspenseQuery(programTypesQuery);
+  const activeTypes = availableProgramTypes(programTypes);
   const [mine, setMine] = useState(true);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<WeeklySchedule | null>(null);
@@ -31,7 +35,8 @@ export function WeeklyTimetable() {
   const setField = <K extends keyof WeeklyScheduleForm>(key: K, value: WeeklyScheduleForm[K]) => setForm((f) => ({ ...f, [key]: value }));
   function start(row: WeeklySchedule | null) {
     setEditing(row);
-    setForm(row ? { class_id: row.class_id, weekday: row.weekday, start_time: row.start_time.slice(0, 5), program_type: weeklyScheduleSchema.shape.program_type.parse(row.program_type), description: row.description } : emptyWeeklySchedule());
+    void qc.invalidateQueries({ queryKey: ["program_types"] });
+    setForm(row ? { class_id: row.class_id, weekday: row.weekday, start_time: row.start_time.slice(0, 5), program_type: row.program_type, description: row.description } : { ...emptyWeeklySchedule(), program_type: activeTypes[0]?.name ?? "" });
     setError(""); setOpen(true);
   }
   async function save(e: FormEvent) {
@@ -39,6 +44,7 @@ export function WeeklyTimetable() {
     if (busy || !me) return;
     const parsed = weeklyScheduleSchema.safeParse(form);
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check your schedule fields."); return; }
+    if (!canSelectProgramType(programTypes, parsed.data.program_type, editing?.program_type)) { setError("Select an active program type."); return; }
     setBusy(true); setError("");
     try {
       const result = editing
@@ -95,10 +101,10 @@ export function WeeklyTimetable() {
       <form onSubmit={save} className="space-y-4">
         <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="schedule-day">Day</Label><Select value={String(form.weekday)} onValueChange={(v) => setField("weekday", Number(v))} disabled={busy}><SelectTrigger id="schedule-day"><SelectValue /></SelectTrigger><SelectContent>{WEEKDAYS.map((day, i) => <SelectItem key={day} value={String(i + 1)}>{day}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label htmlFor="schedule-time">Starting time</Label><Input id="schedule-time" type="time" required value={form.start_time} disabled={busy} onChange={(e) => setField("start_time", e.target.value)} /></div></div>
         <div className="space-y-2"><Label htmlFor="schedule-class">Grade / Class</Label><Select value={form.class_id} onValueChange={(v) => setField("class_id", v)} disabled={busy}><SelectTrigger id="schedule-class" className="w-full"><SelectValue placeholder="Select a class" /></SelectTrigger><SelectContent>{classes.map((c) => <SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}</SelectContent></Select></div>
-        <div className="space-y-2"><Label htmlFor="schedule-program">Program Type</Label><Select value={form.program_type} onValueChange={(v) => { const parsed = weeklyScheduleSchema.shape.program_type.safeParse(v); if (parsed.success) setField("program_type", parsed.data); }} disabled={busy}><SelectTrigger id="schedule-program"><SelectValue /></SelectTrigger><SelectContent>{PROGRAM_TYPES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent></Select></div>
+        <div className="space-y-2"><Label htmlFor="schedule-program">Program Type</Label><Select value={form.program_type} onValueChange={(v) => setField("program_type", v)} disabled={busy}><SelectTrigger id="schedule-program" className="w-full"><SelectValue placeholder="Select a program type" /></SelectTrigger><SelectContent>{editing && !activeTypes.some((p) => p.name === editing.program_type) && <SelectItem value={editing.program_type}>{editing.program_type} (inactive · existing schedule)</SelectItem>}{activeTypes.map((p) => <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>)}</SelectContent></Select>{!activeTypes.length && <p className="text-sm text-muted-foreground">No active program types. Ask an administrator to add or activate one.</p>}</div>
         <div className="space-y-2"><Label htmlFor="schedule-description">Description (optional)</Label><Textarea id="schedule-description" value={form.description} maxLength={1000} disabled={busy} onChange={(e) => setField("description", e.target.value)} /></div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save Schedule"}</Button></DialogFooter>
+        <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" disabled={busy || !canSelectProgramType(programTypes, form.program_type, editing?.program_type)}>{busy ? "Saving…" : "Save Schedule"}</Button></DialogFooter>
       </form>
     </DialogContent></Dialog>
     <AlertDialog open={!!pendingDelete} onOpenChange={(value) => { if (!value && !busy) setPendingDelete(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete schedule?</AlertDialogTitle><AlertDialogDescription>{pendingDelete ? `${WEEKDAYS[pendingDelete.weekday - 1]} · ${scheduleClock(pendingDelete.start_time)} · ${pendingDelete.program_type}. This cannot be undone.` : ""}</AlertDialogDescription></AlertDialogHeader>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<AlertDialogFooter><Button variant="outline" disabled={busy} onClick={() => setPendingDelete(null)}>Cancel</Button><Button variant="destructive" disabled={busy} onClick={() => void remove()}>{busy ? "Deleting…" : "Delete Schedule"}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>

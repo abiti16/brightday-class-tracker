@@ -64,6 +64,13 @@
       "when": 1796291105522,
       "tag": "0008_add_managed_program_types",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796383652923,
+      "tag": "0009_allow_managed_schedule_program_types",
+      "breakpoints": true
     }
   ]
 }

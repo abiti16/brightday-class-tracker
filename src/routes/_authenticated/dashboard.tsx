@@ -11,13 +11,15 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { AttendancePeriodSelect } from "@/components/AttendancePeriodSelect";
 import { sessionOptions, type AttendancePeriod } from "@/lib/attendance-period";
+import { programTypesQuery } from "@/lib/program-types-data";
+import { ProgramTypeManagement } from "@/components/ProgramTypeManagement";
 
 const from = () => format(subDays(new Date(), 13), "yyyy-MM-dd");
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard – Attendly" }, { name: "description", content: "Department session attendance overview." }, { property: "og:title", content: "Dashboard – Attendly" }, { property: "og:description", content: "Department session attendance overview." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context: { queryClient: q } }) =>
-    Promise.all([q.ensureQueryData(studentsQuery), q.ensureQueryData(classesQuery), q.ensureQueryData(attendanceRangeQuery(from(), today())), q.ensureQueryData(sessionsQuery), q.ensureQueryData(departmentsQuery)]),
+    Promise.all([q.ensureQueryData(studentsQuery), q.ensureQueryData(classesQuery), q.ensureQueryData(attendanceRangeQuery(from(), today())), q.ensureQueryData(sessionsQuery), q.ensureQueryData(departmentsQuery), q.ensureQueryData(programTypesQuery)]),
   component: Dashboard,
 });
 
@@ -141,6 +143,7 @@ function Dashboard() {
           </CardContent>
         </Card>
       </div>
+      <ProgramTypeManagement />
     </div>
   );
 }
